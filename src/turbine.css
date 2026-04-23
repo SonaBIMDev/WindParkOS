@@ -1,0 +1,208 @@
+/* ══════════════════════════════════════════════════════
+   WindPark OS — turbine.css
+   Styles spécifiques à la visionneuse turbine
+   Complète style.css (AssetsBoard) sans le modifier
+   ══════════════════════════════════════════════════════ */
+
+/* ─── Fonts turbine ──────────────────────────────────── */
+:root {
+  --font-display: 'Syne', sans-serif;
+  --font-mono-wp: 'Space Mono', monospace;
+  --accent-wp:    #00d4ff;
+  --green-wp:     #00ff88;
+  --yellow-wp:    #ffcc00;
+  --red-wp:       #ff3355;
+}
+
+/* ─── Top bar WindPark ───────────────────────────────── */
+.logo-frog { font-size: calc(18px * var(--fs-base)); }
+
+.logo-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+.logo-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  display: inline-block;
+  margin: 0 4px;
+  vertical-align: middle;
+}
+
+.logo-product {
+  font-family: var(--font-mono-wp);
+  font-size: calc(11px * var(--fs-base));
+  color: var(--accent-wp);
+  letter-spacing: 0.08em;
+}
+
+/* Bouton retour carte */
+#btn-back {
+  pointer-events: all;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-sm);
+  color: var(--text-dim);
+  font-family: var(--sans);
+  font-size: calc(12px * var(--fs-base));
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+  white-space: nowrap;
+}
+#btn-back:hover {
+  border-color: var(--accent-wp);
+  color: var(--accent-wp);
+}
+
+/* Badge turbine ID dans la top bar */
+.turbine-badge {
+  pointer-events: none;
+  font-family: var(--font-mono-wp);
+  font-size: calc(13px * var(--fs-base));
+  font-weight: 700;
+  color: var(--status-color, var(--accent-wp));
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--status-color, var(--accent-wp));
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+
+/* ─── Section turbine info ───────────────────────────── */
+.turbine-info-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.turbine-id-display {
+  font-family: var(--font-display);
+  font-size: calc(26px * var(--fs-base));
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.turbine-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-family: var(--font-mono-wp);
+  font-size: calc(10px * var(--fs-base));
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.turbine-kv-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.turbine-kv {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.turbine-k {
+  font-family: var(--font-mono-wp);
+  font-size: calc(9px * var(--fs-base));
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding-top: 2px;
+}
+
+.turbine-v {
+  font-size: calc(12px * var(--fs-base));
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.turbine-v.mono {
+  font-family: var(--font-mono-wp);
+  font-size: calc(10px * var(--fs-base));
+}
+
+/* ─── Placeholder hint secondaire ───────────────────── */
+.placeholder-hint-sub {
+  font-family: var(--mono);
+  font-size: calc(9px * var(--fs-base));
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+}
+
+/* ─── Section IA ─────────────────────────────────────── */
+.ai-placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-example {
+  padding: 7px 10px;
+  background: rgba(0, 212, 255, 0.04);
+  border: 1px solid rgba(0, 212, 255, 0.12);
+  border-radius: var(--radius-sm);
+  font-family: var(--sans);
+  font-size: calc(11px * var(--fs-base));
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.ai-note {
+  font-family: var(--font-mono-wp);
+  font-size: calc(9px * var(--fs-base));
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+/* Badge "Bientôt" */
+.soon-badge {
+  font-family: var(--font-mono-wp);
+  font-size: calc(8px * var(--fs-base));
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: rgba(240, 160, 48, 0.12);
+  color: var(--accent-2);
+  border: 1px solid rgba(240, 160, 48, 0.2);
+  text-transform: uppercase;
+  margin-left: 4px;
+}
+
+/* ─── Model info badge (top bar) ─────────────────────── */
+#model-info {
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(34, 197, 160, 0.2);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: calc(11px * var(--fs-base));
+  color: var(--accent);
+}
+#model-info.hidden { display: none; }

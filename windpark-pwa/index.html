@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <meta name="theme-color" content="#0a0e1a"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>SONABim · WindPark Field</title>
+  <link rel="manifest" href="/manifest.json"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="app.css"/>
+</head>
+<body>
+  <div id="app">
+    <!-- ÉCRAN ACCUEIL -->
+    <div id="screen-home" class="screen active">
+      <header class="app-header">
+        <div class="app-logo">🐸 <span>SONABim</span></div>
+        <div class="app-subtitle">WindPark Field</div>
+      </header>
+      <main class="home-main">
+        <div class="home-card">
+          <div class="home-icon">📡</div>
+          <h2>Scanner un composant</h2>
+          <p>Pointez votre caméra vers le QR code du composant pour accéder à sa fiche d'intervention.</p>
+          <button class="btn-primary" id="btn-scan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M17 14v3h3M14 17h3"/></svg>
+            Scanner QR code
+          </button>
+          <div class="divider">ou</div>
+          <button class="btn-secondary" id="btn-demo">
+            Démo · Turbine E06 — Nacelle
+          </button>
+        </div>
+        <div class="offline-badge" id="offline-badge" style="display:none">
+          <span>📵</span> Mode hors ligne — données en cache
+        </div>
+      </main>
+    </div>
+
+    <!-- ÉCRAN SCANNER -->
+    <div id="screen-scan" class="screen">
+      <header class="app-header">
+        <button class="btn-back" id="back-from-scan">←</button>
+        <div class="app-logo">Scanner QR</div>
+      </header>
+      <div id="scan-area">
+        <video id="scan-video" autoplay playsinline></video>
+        <div class="scan-overlay">
+          <div class="scan-frame"></div>
+          <p class="scan-hint">Centrez le QR code dans le cadre</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÉCRAN FICHE COMPOSANT -->
+    <div id="screen-component" class="screen">
+      <header class="app-header">
+        <button class="btn-back" id="back-from-component">←</button>
+        <div id="header-turbine-id" class="app-logo">—</div>
+        <div id="header-status-badge" class="status-badge"></div>
+      </header>
+      <div class="screen-body">
+
+        <!-- Fiche composant -->
+        <section class="card" id="card-component">
+          <div class="card-label">Composant</div>
+          <div class="component-name" id="comp-name">—</div>
+          <div class="kv-grid">
+            <div class="kv"><span class="k">Turbine</span><span class="v" id="comp-turbine">—</span></div>
+            <div class="kv"><span class="k">GUID</span><span class="v mono" id="comp-guid">—</span></div>
+            <div class="kv"><span class="k">Statut</span><span class="v" id="comp-status">—</span></div>
+            <div class="kv"><span class="k">N° Série</span><span class="v mono" id="comp-serial">—</span></div>
+            <div class="kv"><span class="k">Installation</span><span class="v" id="comp-install">—</span></div>
+            <div class="kv"><span class="k">Heures</span><span class="v" id="comp-hours">—</span></div>
+          </div>
+        </section>
+
+        <!-- Alerte active -->
+        <section class="card card-alert" id="card-alert" style="display:none">
+          <div class="alert-icon">⚠</div>
+          <div class="alert-text" id="alert-text">—</div>
+        </section>
+
+        <!-- Dernière intervention -->
+        <section class="card">
+          <div class="card-label">Dernière intervention</div>
+          <div class="intervention-item">
+            <div class="int-date" id="last-int-date">—</div>
+            <div class="int-label" id="last-int-label">—</div>
+            <div class="int-tech" id="last-int-tech">—</div>
+          </div>
+        </section>
+
+        <!-- Actions -->
+        <section class="card card-actions">
+          <div class="card-label">Nouvelle intervention</div>
+          <div class="action-btns">
+            <button class="btn-action" data-type="inspection">
+              <span class="action-icon">🔍</span>
+              <span>Inspection</span>
+            </button>
+            <button class="btn-action" data-type="remplacement">
+              <span class="action-icon">🔧</span>
+              <span>Remplacement</span>
+            </button>
+            <button class="btn-action" data-type="réparation">
+              <span class="action-icon">⚙️</span>
+              <span>Réparation</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- ÉCRAN FORMULAIRE INTERVENTION -->
+    <div id="screen-form" class="screen">
+      <header class="app-header">
+        <button class="btn-back" id="back-from-form">←</button>
+        <div class="app-logo" id="form-title">Inspection</div>
+      </header>
+      <div class="screen-body">
+
+        <!-- Checklist sécurité -->
+        <section class="card">
+          <div class="card-label">✅ Checklist sécurité</div>
+          <div class="checklist" id="checklist">
+            <label class="check-item"><input type="checkbox" data-required/><span>EPI complets (casque, harnais, gants)</span></label>
+            <label class="check-item"><input type="checkbox" data-required/><span>Consignation électrique effectuée</span></label>
+            <label class="check-item"><input type="checkbox" data-required/><span>Communication radio établie</span></label>
+            <label class="check-item"><input type="checkbox" data-required/><span>Conditions météo vérifiées (&lt;15kt)</span></label>
+          </div>
+        </section>
+
+        <!-- Observations -->
+        <section class="card">
+          <div class="card-label">Observations</div>
+          <textarea id="obs-text" class="obs-textarea" placeholder="Décrivez l'état du composant, les anomalies constatées..." rows="4"></textarea>
+        </section>
+
+        <!-- Photo -->
+        <section class="card">
+          <div class="card-label">Photo (optionnel)</div>
+          <label class="photo-btn" for="photo-input">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            Prendre une photo
+          </label>
+          <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none"/>
+          <img id="photo-preview" style="display:none; width:100%; border-radius:8px; margin-top:8px;"/>
+        </section>
+
+        <!-- Résultat -->
+        <section class="card">
+          <div class="card-label">Résultat</div>
+          <div class="result-btns">
+            <button class="btn-result" data-result="ok">✅ RAS</button>
+            <button class="btn-result" data-result="warn">⚠ Surveillance</button>
+            <button class="btn-result" data-result="stop">🔴 Hors service</button>
+          </div>
+        </section>
+
+        <button class="btn-primary btn-submit" id="btn-submit" disabled>
+          Valider l'intervention
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ÉCRAN CONFIRMATION -->
+    <div id="screen-confirm" class="screen">
+      <div class="confirm-body">
+        <div class="confirm-icon">✅</div>
+        <h2>Intervention enregistrée</h2>
+        <div class="confirm-detail" id="confirm-detail"></div>
+        <div class="sync-status" id="sync-status">
+          <div class="sync-dot"></div>
+          <span id="sync-label">Synchronisation en attente...</span>
+        </div>
+        <button class="btn-primary" id="btn-new-scan">Nouveau scan</button>
+      </div>
+    </div>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

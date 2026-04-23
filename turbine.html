@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONABim WindPark OS — Visionneuse Turbine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- Zone Viewer -->
+    <div id="viewer-wrap">
+      <div id="viewer-container">
+        <div id="viewer-placeholder">
+          <!-- icône éolienne SVG -->
+          <svg id="placeholder-icon" width="100" height="100" viewBox="0 0 100 100"
+               fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- mât -->
+            <rect x="47" y="40" width="6" height="50" rx="3"
+                  stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+            <!-- nacelle -->
+            <rect x="38" y="33" width="24" height="12" rx="3"
+                  stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+            <!-- pale 1 (haut) -->
+            <line x1="50" y1="33" x2="50" y2="8"
+                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/>
+            <!-- pale 2 (bas-gauche) -->
+            <line x1="50" y1="33" x2="28" y2="55"
+                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/>
+            <!-- pale 3 (bas-droite) -->
+            <line x1="50" y1="33" x2="72" y2="55"
+                  stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/>
+          </svg>
+          <p class="placeholder-hint">Chargez le fichier IFC de la turbine</p>
+          <p class="placeholder-hint-sub">Composants cliquables · Propriétés IFC · Assistant IA</p>
+        </div>
+      </div>
+
+      <!-- Spinner -->
+      <div id="loading-spinner" class="hidden">
+        <div class="spinner-ring"></div>
+        <span class="spinner-label">Chargement IFC…</span>
+      </div>
+
+      <!-- Top bar -->
+      <header id="top-bar">
+        <!-- Retour carte -->
+        <a id="btn-back" href="index.html" title="Retour à la carte du parc">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span class="btn-label">Parc</span>
+        </a>
+
+        <div id="logo-wrap">
+          <span class="logo-frog">🐸</span>
+          <span class="logo-text">SONABim</span>
+          <span class="logo-sep"></span>
+          <span class="logo-product">WindPark OS · Turbine</span>
+        </div>
+
+        <!-- ID turbine (passé en param URL) -->
+        <div id="turbine-id-badge" class="turbine-badge"></div>
+
+        <!-- Charger IFC -->
+        <label id="btn-load" for="ifc-file">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span class="btn-label">Charger IFC turbine</span>
+          <input type="file" id="ifc-file" accept=".ifc" />
+        </label>
+
+        <div id="model-info" class="hidden">
+          <span id="model-name-badge">—</span>
+        </div>
+      </header>
+    </div>
+
+    <!-- Panneau droite -->
+    <aside id="right-panel">
+      <div id="panel-resize-handle"></div>
+
+      <div class="panel-header">
+        <div class="panel-header-top">
+          <div>
+            <div class="panel-title">WindPark <span class="title-accent">OS</span></div>
+            <div class="panel-sub">VISIONNEUSE TURBINE · <span class="sub-accent">v0.1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="right-panel-inner">
+
+        <!-- ① Infos turbine (depuis URL params) -->
+        <div class="panel-section" id="section-turbine-info">
+          <div class="section-label">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            Turbine
+          </div>
+          <div id="turbine-info-body" class="turbine-info-body">
+            <!-- Rempli depuis les params URL -->
+          </div>
+        </div>
+
+        <!-- ② Élément sélectionné -->
+        <div class="panel-section" id="section-selection">
+          <div class="section-label">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/>
+            </svg>
+            Composant sélectionné
+          </div>
+
+          <div id="rp-empty-hint" class="rp-empty-hint">
+            Cliquez sur un composant dans la vue 3D
+          </div>
+
+          <div class="kv kv-hideable" id="rp-row-name">
+            <div class="k">Nom</div>
+            <div class="v" id="rp-name">—</div>
+          </div>
+          <div class="kv kv-hideable" id="rp-row-guid">
+            <div class="k">GUID</div>
+            <div class="v mono" id="rp-guid">—</div>
+          </div>
+          <div class="kv kv-hideable" id="rp-row-type">
+            <div class="k">Type IFC</div>
+            <div class="v" id="rp-type">—</div>
+          </div>
+          <div class="kv kv-hideable" id="rp-row-status">
+            <div class="k">Statut</div>
+            <div class="v" id="rp-status">—</div>
+          </div>
+        </div>
+
+        <!-- ③ All Properties -->
+        <div class="panel-section collapsible" id="section-allprops">
+          <div class="section-header" data-target="section-allprops">
+            <div class="section-label">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+              </svg>
+              Propriétés IFC
+              <span id="props-count" class="count-chip" style="display:none">0</span>
+            </div>
+            <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+          <div class="section-body">
+            <div id="allprops-empty" class="rp-empty-hint">
+              Sélectionnez un composant pour voir ses propriétés IFC
+            </div>
+            <div id="allprops-container" class="allprops-container" style="display:none"></div>
+            <button id="btn-export-json" class="btn-export" style="display:none">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Exporter JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- ④ Assistant IA -->
+        <div class="panel-section collapsible" id="section-ai">
+          <div class="section-header" data-target="section-ai">
+            <div class="section-label">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+              Assistant IA
+              <span class="soon-badge">Bientôt</span>
+            </div>
+            <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+          <div class="section-body">
+            <div class="ai-placeholder">
+              <div class="ai-example">💬 "Procédure de démontage de cette pale ?"</div>
+              <div class="ai-example">💬 "Dernière intervention sur ce composant ?"</div>
+              <div class="ai-example">💬 "Fiche technique constructeur ?"</div>
+              <div class="ai-note">L'assistant répondra en s'appuyant sur la documentation interne de l'installation.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ⑤ Scène -->
+        <div class="panel-section collapsible" id="section-scene">
+          <div class="section-header" data-target="section-scene">
+            <div class="section-label">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+                <path d="M2 12h20"/>
+              </svg>
+              Scène
+            </div>
+            <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+          <div class="section-body">
+            <div class="scene-row">
+              <label class="toggle-label">
+                <input type="checkbox" id="grid-visible" />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                <span class="toggle-text">Grille</span>
+              </label>
+              <label class="color-pill" title="Couleur grille">
+                <input type="color" id="grid-color" value="#1e2d4a" />
+              </label>
+            </div>
+            <div class="scene-row">
+              <span class="toggle-text">Fond</span>
+              <label class="color-pill" title="Couleur de fond">
+                <input type="color" id="bg-color" value="#0a0e1a" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="/src/turbine.ts"></script>
+</body>
+</html>

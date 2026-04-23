@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONABim — WindPark OS · Saint-Nazaire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<div id="loading">
+  <div class="loading-title">🐸 SONABim <span class="loading-product">· WindPark OS</span></div>
+  <div class="loading-sub">CHARGEMENT DU PARC · SAINT-NAZAIRE</div>
+  <div class="loading-bar"><div class="loading-fill" id="loading-fill"></div></div>
+  <div class="loading-status" id="loading-status">Initialisation...</div>
+</div>
+
+<header id="top-bar">
+  <div class="logo">
+    <img src="/logo-sonabim.png" alt="SONABim" class="logo-img" />
+    <div class="logo-sep"></div>
+    <span class="logo-product-text">WindPark OS · Saint-Nazaire</span>
+  </div>
+  <div class="header-kpis">
+    <div class="kpi"><div class="kpi-val green" id="kpi-ok">—</div><div class="kpi-label">En production</div></div>
+    <div class="kpi"><div class="kpi-val yellow" id="kpi-warn">—</div><div class="kpi-label">Alerte</div></div>
+    <div class="kpi"><div class="kpi-val red" id="kpi-stop">—</div><div class="kpi-label">Arrêt</div></div>
+    <div class="kpi"><div class="kpi-val accent" id="kpi-power">— MW</div><div class="kpi-label">Production</div></div>
+  </div>
+  <div class="header-right">
+    <div class="fs-controls" title="Taille du texte">
+      <button id="fs-down" class="fs-btn" title="Réduire">A−</button>
+      <span id="fs-value" class="fs-val">100%</span>
+      <button id="fs-up" class="fs-btn" title="Agrandir">A+</button>
+    </div>
+    <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+  </div>
+</header>
+
+<div class="weather-strip" id="weather-strip">
+  <div class="weather-item">💨 <span class="weather-val" id="w-wind">—</span></div>
+  <div class="weather-item">🌊 Houle <span class="weather-val" id="w-swell">—</span></div>
+  <div class="weather-item">🌡️ <span class="weather-val" id="w-temp">—</span></div>
+  <div class="weather-item">⚓ <span class="weather-val" id="w-access">—</span></div>
+  <div class="weather-item" id="weather-toggle" style="cursor:pointer">
+    📅 <span class="weather-val" style="color:var(--accent)">Fenêtres ▾</span>
+  </div>
+  <div class="weather-item" style="margin-left:auto;color:var(--accent)" id="osm-count-badge">Chargement...</div>
+</div>
+<!-- Panneau fenêtres météo -->
+<div id="weather-panel"></div>
+
+<div id="main-layout">
+
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">Filtrer</div>
+      <div class="filter-btns">
+        <button class="filter-btn active" data-filter="all">Tous</button>
+        <button class="filter-btn" data-filter="ok"><span class="filter-dot" style="background:var(--green)"></span>OK</button>
+        <button class="filter-btn" data-filter="warn"><span class="filter-dot" style="background:var(--yellow)"></span>Alerte</button>
+        <button class="filter-btn" data-filter="stop"><span class="filter-dot" style="background:var(--red)"></span>Arrêt</button>
+      </div>
+    </div>
+    <!-- Barre tournée -->
+    <div id="tour-bar" class="tour-bar">
+      <button id="tour-bar-btn" class="tour-bar-btn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        Planifier tournée
+        <span id="tour-count" class="tour-count-badge">0</span>
+      </button>
+    </div>
+    <div class="turbine-list" id="turbine-list"></div>
+  </div>
+
+  <!-- CARTE -->
+  <div id="map-container">
+    <div id="map"></div>
+    <div class="map-legend">
+      <div class="legend-title">Statut</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--green)"></span>En production</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--yellow)"></span>Alerte</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--red)"></span>Arrêt</div>
+      <div class="legend-divider"></div>
+      <div class="legend-toggle" id="wind-layer-toggle" title="Afficher/masquer les vents">
+        <span class="legend-toggle-dot"></span>Couche vent
+      </div>
+    </div>
+  </div>
+
+  <!-- POIGNÉE DE RESIZE — entre carte et visionneuse -->
+  <div id="vp-resize-handle"></div>
+
+  <!-- VISIONNEUSE 3D (fermée par défaut) -->
+  <div id="viewer-panel">
+
+    <div class="vp-header">
+      <div class="vp-header-left">
+        <button id="btn-close-viewer" title="Fermer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+        <div id="vp-turbine-badge" class="vp-turbine-badge">—</div>
+      </div>
+      <button id="vp-btn-tour" class="vp-tour-btn">⚓ Ajouter à la tournée</button>
+      <label id="btn-load-ifc" for="ifc-file">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Charger IFC
+        <input type="file" id="ifc-file" accept=".ifc" />
+      </label>
+    </div>
+
+    <div id="viewer-3d-wrap">
+      <div id="viewer-container">
+        <div id="viewer-placeholder">
+          <svg width="70" height="70" viewBox="0 0 100 100" fill="none">
+            <rect x="47" y="40" width="6" height="50" rx="3" stroke="currentColor" stroke-width="1.5" opacity="0.25"/>
+            <rect x="38" y="33" width="24" height="12" rx="3" stroke="currentColor" stroke-width="1.5" opacity="0.25"/>
+            <line x1="50" y1="33" x2="50" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.25"/>
+            <line x1="50" y1="33" x2="28" y2="55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.25"/>
+            <line x1="50" y1="33" x2="72" y2="55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.25"/>
+          </svg>
+          <p class="ph-hint">Chargez le fichier IFC</p>
+          <p class="ph-sub">Composants cliquables · Propriétés IFC</p>
+        </div>
+      </div>
+      <div id="ifc-spinner" class="hidden">
+        <div class="spinner-ring"></div>
+        <span class="spinner-label">Chargement IFC…</span>
+      </div>
+    </div>
+
+    <!-- Poignée resize vertical zone 3D ↕ -->
+    <div id="vp-vertical-handle"></div>
+
+    <div id="vp-info-panel">
+
+      <div class="vp-section">
+        <div class="vp-section-label">Turbine</div>
+        <div id="vp-turbine-body"></div>
+      </div>
+
+      <div class="vp-section">
+        <div class="vp-section-label">Composant sélectionné</div>
+        <div id="vp-empty-hint" class="vp-empty-hint">Cliquez sur un composant dans la vue 3D</div>
+        <div class="vp-kv" id="vp-row-name" style="display:none"><div class="vp-k">Nom</div><div class="vp-v" id="vp-name">—</div></div>
+        <div class="vp-kv" id="vp-row-guid" style="display:none"><div class="vp-k">GUID</div><div class="vp-v mono" id="vp-guid">—</div></div>
+        <div class="vp-kv" id="vp-row-type" style="display:none"><div class="vp-k">Type IFC</div><div class="vp-v" id="vp-type">—</div></div>
+        <div class="vp-kv" id="vp-row-status" style="display:none"><div class="vp-k">Statut</div><div class="vp-v" id="vp-status">—</div></div>
+      </div>
+
+      <div class="vp-section vp-collapsible" id="vp-section-props">
+        <div class="vp-section-header" data-target="vp-section-props">
+          <div class="vp-section-label">Propriétés IFC <span id="vp-props-count" class="count-chip" style="display:none">0</span></div>
+          <svg class="chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="vp-section-body">
+          <div id="vp-props-empty" class="vp-empty-hint">Sélectionnez un composant</div>
+          <div id="vp-props-container" style="display:none"></div>
+          <button id="vp-btn-export" class="btn-export" style="display:none">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Exporter JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="vp-section vp-collapsible" id="vp-section-ai">
+        <div class="vp-section-header" data-target="vp-section-ai">
+          <div class="vp-section-label">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            Assistant IA
+          </div>
+          <svg class="chevron" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+        <div class="vp-section-body">
+          <!-- Suggestions rapides -->
+          <div id="ai-suggestions" class="ai-suggestions">
+            <button class="ai-suggest-btn" data-q="Quelle est la procédure de démontage de ce composant ?">🔧 Procédure démontage</button>
+            <button class="ai-suggest-btn" data-q="Quand a eu lieu la dernière intervention et par qui ?">📋 Dernière intervention</button>
+            <button class="ai-suggest-btn" data-q="Quelles sont les caractéristiques techniques de ce composant ?">⚙️ Caractéristiques</button>
+            <button class="ai-suggest-btn" data-q="Quand est prévue la prochaine maintenance ?">🗓️ Prochaine maintenance</button>
+          </div>
+          <!-- Historique conversation -->
+          <div id="ai-messages" class="ai-messages"></div>
+          <!-- Zone de saisie -->
+          <div class="ai-input-wrap">
+            <input
+              id="ai-input"
+              type="text"
+              class="ai-input"
+              placeholder="Posez une question sur ce composant..."
+              autocomplete="off"
+            />
+            <button id="ai-send" class="ai-send-btn" title="Envoyer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </div>
+          <div id="ai-no-selection" class="vp-empty-hint" style="display:none">
+            Sélectionnez d'abord un composant dans la vue 3D
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- Panneau tournée optimisée -->
+<div id="tour-panel" class="tour-panel">
+  <div class="tour-panel-header">
+    <div class="tour-panel-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      Tournée optimisée
+    </div>
+    <button id="tour-panel-close" class="tour-panel-close">✕</button>
+  </div>
+  <div id="tour-panel-body" class="tour-panel-body">
+    <div class="tour-empty">Aucune turbine sélectionnée.<br>Cliquez sur une turbine → <strong>Ajouter à la tournée</strong></div>
+  </div>
+</div>
+
+<script type="module" src="/src/windpark.ts"></script>
+</body>
+</html>

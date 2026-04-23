@@ -1,0 +1,29 @@
+{
+  "name": "windpark-os",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "SONABim — WindPark OS · Tableau de bord parc éolien offshore",
+  "scripts": {
+    "dev": "concurrently \"vite --host\" \"node proxy-server.cjs\" --names \"vite,proxy\" --prefix-colors \"cyan,yellow\"",
+    "vite": "vite --host",
+    "static": "npx serve . -p 3000",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@thatopen/components": "3.3.0",
+    "@thatopen/components-front": "3.3.0",
+    "@thatopen/fragments": "3.3.0",
+    "three": "0.175.0",
+    "web-ifc": "0.0.75"
+  },
+  "devDependencies": {
+    "@types/three": "0.175.0",
+    "concurrently": "^8.2.2",
+    "typescript": "^5.4.2",
+    "vite": "^6.2.0"
+  },
+  "overrides": {
+    "fast-xml-parser": "^4.4.1"
+  }
+}
